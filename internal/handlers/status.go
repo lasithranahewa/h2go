@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"log/slog"
 	"regexp"
+	"strconv"
 	"strings"
 	"time"
 
@@ -83,15 +84,15 @@ func (h *StatusHandler) extractPhone(path string) string {
 func (h *StatusHandler) buildStatusMessage(result *services.IntakeResult, bar string) string {
 	switch {
 	case result.Percentage >= 100:
-		return "🎉 *Great job!*\n\n" + bar + " 100%\n\n✅ " + string(result.TotalToday) + "ml logged\n🎯 Goal achieved!"
+		return "🎉 *Great job!*\n\n" + bar + " 100%\n\n✅ " + strconv.Itoa(result.TotalToday) + "ml logged\n🎯 Goal achieved!"
 	case result.Percentage >= 75:
-		return "💧 *Almost there!*\n\n" + bar + "\n\n✅ Logged\n📍 " + string(result.Remaining) + "ml to go"
+		return "💧 *Almost there!*\n\n" + bar + "\n\n✅ Logged\n📍 " + strconv.Itoa(result.Remaining) + "ml to go"
 	case result.Percentage >= 50:
-		return "💧 *Halfway!*\n\n" + bar + "\n\n📍 " + string(result.Remaining) + "ml to go\n\nReply 1-4 to log"
+		return "💧 *Halfway!*\n\n" + bar + "\n\n📍 " + strconv.Itoa(result.Remaining) + "ml to go\n\nReply 1-4 to log"
 	case result.TotalToday > 0:
-		return "💧 *Keep going!*\n\n" + bar + "\n\n📍 " + string(result.Remaining) + "ml to go\n\nReply 1-4 to log"
+		return "💧 *Keep going!*\n\n" + bar + "\n\n📍 " + strconv.Itoa(result.Remaining) + "ml to go\n\nReply 1-4 to log"
 	default:
-		return "💧 *Start your day!*\n\n" + bar + " 0%\n\n🎯 Goal: " + string(result.Goal) + "ml\n\nReply 1-4 to log"
+		return "💧 *Start your day!*\n\n" + bar + " 0%\n\n🎯 Goal: " + strconv.Itoa(result.Goal) + "ml\n\nReply 1-4 to log"
 	}
 }
 
