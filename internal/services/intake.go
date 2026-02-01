@@ -45,8 +45,14 @@ func (s *IntakeService) LogIntake(ctx context.Context, userID string, amountML i
 	return s.GetProgress(ctx, userID)
 }
 
-func (s *IntakeService) GetProgress(ctx context.Context, userID string) (*IntakeResult, error) {
-	today := time.Now().UTC().Format("2006-01-02")
+func (s *IntakeService) GetProgress(
+	ctx context.Context,
+	userID string,
+) (*IntakeResult, error) {
+
+	now := time.Now().In(utils.Colombo)
+	today := now.Format("2006-01-02")
+
 	total, err := s.repo.GetDailyTotal(ctx, userID, today)
 	if err != nil {
 		return nil, err
@@ -54,6 +60,7 @@ func (s *IntakeService) GetProgress(ctx context.Context, userID string) (*Intake
 
 	goal := s.userService.GetGoal(ctx, userID)
 	percentage := utils.CalculatePercentage(total, goal)
+
 	remaining := goal - total
 	if remaining < 0 {
 		remaining = 0
