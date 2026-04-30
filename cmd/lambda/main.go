@@ -20,6 +20,7 @@ var (
 	webhookHandler *handlers.WebhookHandler
 	statusHandler  *handlers.StatusHandler
 	sendHandler    *handlers.SendHandler
+	usersHandler   *handlers.UsersHandler
 )
 
 func init() {
@@ -47,6 +48,7 @@ func init() {
 	webhookHandler = handlers.NewWebhookHandler(whatsappService, intakeService, userService, logger)
 	statusHandler = handlers.NewStatusHandler(intakeService, userService, logger)
 	sendHandler = handlers.NewSendHandler(whatsappService, logger)
+	usersHandler = handlers.NewUsersHandler(repo, logger)
 
 	logger.Info("Lambda initialized successfully")
 }
@@ -74,6 +76,10 @@ func handler(ctx context.Context, request events.APIGatewayV2HTTPRequest) (event
 	// POST /send - Send message API for n8n
 	case method == "POST" && strings.Contains(path, "send"):
 		return sendHandler.HandleSend(ctx, request)
+
+	// GET /users - List all users for n8n
+	case method == "GET" && strings.Contains(path, "users"):
+		return usersHandler.HandleListUsers(ctx, request)
 
 	default:
 		logger.Warn("route not found", "method", method, "path", path)

@@ -140,6 +140,26 @@ func (r *DynamoDBRepository) GetDailyIntake(ctx context.Context, userID, date st
 	return records, nil
 }
 
+func (r *DynamoDBRepository) ListUsers(ctx context.Context) ([]models.UserProfile, error) {
+	result, err := r.client.Scan(ctx, &dynamodb.ScanInput{
+		TableName:        aws.String(r.tableName),
+		FilterExpression: aws.String("SK = :sk"),
+		ExpressionAttributeValues: map[string]types.AttributeValue{
+			":sk": &types.AttributeValueMemberS{Value: "PROFILE"},
+		},
+	})
+	if err != nil {
+		return nil, fmt.Errorf("failed to scan users: %w", err)
+	}
+
+	var users []models.UserProfile
+	if err := attributevalue.UnmarshalListOfMaps(result.Items, &users); err != nil {
+		return nil, fmt.Errorf("failed to unmarshal users: %w", err)
+	}
+
+	return users, nil
+}
+
 func (r *DynamoDBRepository) GetDailyTotal(ctx context.Context, userID, date string) (int, error) {
 	records, err := r.GetDailyIntake(ctx, userID, date)
 	if err != nil {

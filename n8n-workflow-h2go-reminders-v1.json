@@ -1,0 +1,125 @@
+{
+  "name": "H2Go - Hydration Reminders",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 7,9,11,13,15,17,19,21,23 * * *"
+            }
+          ]
+        }
+      },
+      "id": "node-01-schedule",
+      "name": "Every 2 Hours (7am–11pm)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.1,
+      "position": [200, 300]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=http://{{ $env.H2GO_API_HOST }}/users",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "node-02-get-users",
+      "name": "Get All Users",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [420, 300]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "users",
+        "options": {}
+      },
+      "id": "node-03-split",
+      "name": "Split Into Users",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [640, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=http://{{ $env.H2GO_API_HOST }}/send",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "body": "={{ JSON.stringify({ phone: $json.phone, message: '💧 Hydration check-in! Hey ' + ($json.name || 'there') + ', how is your water intake going? Stay on top of it!\\n\\nQuick log:\\n1️⃣ 250ml  2️⃣ 500ml\\n3️⃣ 750ml  4️⃣ 1000ml\\n\\nType *status* to see your progress 🎯' }) }}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "node-04-send",
+      "name": "Send Reminder",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [860, 300],
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "connections": {
+    "Every 2 Hours (7am–11pm)": {
+      "main": [
+        [
+          {
+            "node": "Get All Users",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get All Users": {
+      "main": [
+        [
+          {
+            "node": "Split Into Users",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Into Users": {
+      "main": [
+        [
+          {
+            "node": "Send Reminder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Colombo"
+  },
+  "versionId": "2",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": ""
+  },
+  "tags": [
+    {
+      "name": "h2go"
+    }
+  ],
+  "pinData": {}
+}
